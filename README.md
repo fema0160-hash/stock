@@ -173,3 +173,14 @@ Ne jamais mélanger ce projet avec MarchéPro.
 ---
 
 **ERP STOCK — Gestion . Contrôle . Optimisation**
+
+## Conventions d'utilisation de PowerShell
+
+Pour toutes les interventions sur ERP STOCK, respecter les règles suivantes :
+
+- Utiliser des commandes PowerShell compactes sur **une seule ligne**.
+- Séparer les instructions par des points-virgules (;).
+- Pour créer plusieurs dossiers, utiliser de préférence @(...) | ForEach-Object { ... }.
+- Éviter les scripts multilignes avec $folders, les boucles foreach et plusieurs blocs séparés.
+- Fournir des commandes faciles à copier et à exécuter directement dans PowerShell.
+- Enchaîner les opérations dans le bon ordre au moyen de ;.
