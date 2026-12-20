@@ -18,13 +18,12 @@ final class ArticleModel
                 ORDER BY a.id DESC";
         $stmt = $this->db->prepare($sql);
         $like = '%' . $search . '%';
-        $active = $status === 'active' ? 1 : 0;
         $stmt->execute([
             'search' => $search,
             'like_reference' => $like,
             'like_designation' => $like,
             'status' => $status,
-            'active_status' => $active,
+            'active_status' => $status === 'active' ? 1 : 0,
         ]);
         return $stmt->fetchAll();
     }
@@ -39,7 +38,7 @@ final class ArticleModel
 
     public function families(bool $activeOnly = true): array
     {
-        $sql = 'SELECT id, name FROM article_families';
+        $sql = 'SELECT id, name, description, is_active FROM article_families';
         if ($activeOnly) $sql .= ' WHERE is_active = 1';
         return $this->db->query($sql . ' ORDER BY name')->fetchAll();
     }
@@ -53,7 +52,7 @@ final class ArticleModel
             $params['family_id'] = $familyId;
         }
         if ($activeOnly) $where[] = 'is_active = 1';
-        $sql = 'SELECT id, family_id, name FROM article_categories';
+        $sql = 'SELECT id, family_id, name, description, is_active FROM article_categories';
         if ($where) $sql .= ' WHERE ' . implode(' AND ', $where);
         $stmt = $this->db->prepare($sql . ' ORDER BY name');
         $stmt->execute($params);
@@ -62,27 +61,109 @@ final class ArticleModel
 
     public function units(bool $activeOnly = true): array
     {
-        $sql = 'SELECT id, code, name, symbol FROM article_units';
+        $sql = 'SELECT id, code, name, symbol, is_active FROM article_units';
         if ($activeOnly) $sql .= ' WHERE is_active = 1';
         return $this->db->query($sql . ' ORDER BY name')->fetchAll();
     }
 
-    public function createFamily(string $name, string $description): void
+    public function references(string $type): array
     {
-        $stmt = $this->db->prepare('INSERT INTO article_families (name, description) VALUES (:name, :description)');
-        $stmt->execute(['name' => $name, 'description' => $description !== '' ? $description : null]);
+        return match ($type) {
+            'family' => $this->families(false),
+            'category' => $this->categories(null, false),
+            'unit' => $this->units(false),
+            default => throw new InvalidArgumentException('Type de référentiel invalide.'),
+        };
     }
 
-    public function createCategory(int $familyId, string $name, string $description): void
+    public function findReference(string $type, int $id): ?array
     {
-        $stmt = $this->db->prepare('INSERT INTO article_categories (family_id, name, description) VALUES (:family_id, :name, :description)');
-        $stmt->execute(['family_id' => $familyId, 'name' => $name, 'description' => $description !== '' ? $description : null]);
+        [$table] = $this->referenceConfig($type);
+        $stmt = $this->db->prepare("SELECT * FROM {$table} WHERE id = :id");
+        $stmt->execute(['id' => $id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
     }
 
-    public function createUnit(string $code, string $name, string $symbol): void
+    public function saveReference(string $type, array $data, ?int $id = null): void
     {
-        $stmt = $this->db->prepare('INSERT INTO article_units (code, name, symbol) VALUES (:code, :name, :symbol)');
-        $stmt->execute(['code' => $code, 'name' => $name, 'symbol' => $symbol]);
+        [$table] = $this->referenceConfig($type);
+
+        if ($type === 'family') {
+            $name = trim((string) ($data['name'] ?? ''));
+            $description = trim((string) ($data['description'] ?? ''));
+            if ($name === '' || mb_strlen($name) > 120) {
+                throw new InvalidArgumentException('Le nom de la famille est obligatoire (120 caractères maximum).');
+            }
+            $values = ['name' => $name, 'description' => $description !== '' ? $description : null];
+            $sql = $id === null
+                ? 'INSERT INTO article_families (name, description) VALUES (:name, :description)'
+                : 'UPDATE article_families SET name = :name, description = :description WHERE id = :id';
+        } elseif ($type === 'category') {
+            $familyId = filter_var($data['family_id'] ?? null, FILTER_VALIDATE_INT);
+            $name = trim((string) ($data['name'] ?? ''));
+            if (!$familyId || $name === '' || mb_strlen($name) > 120) {
+                throw new InvalidArgumentException('La famille et le nom de la catégorie sont obligatoires.');
+            }
+            $values = ['family_id' => $familyId, 'name' => $name];
+            $sql = $id === null
+                ? 'INSERT INTO article_categories (family_id, name) VALUES (:family_id, :name)'
+                : 'UPDATE article_categories SET family_id = :family_id, name = :name WHERE id = :id';
+        } else {
+            $code = strtoupper(trim((string) ($data['code'] ?? '')));
+            $name = trim((string) ($data['name'] ?? ''));
+            $symbol = trim((string) ($data['symbol'] ?? ''));
+            if ($code === '' || $name === '' || $symbol === '' || mb_strlen($code) > 20 || mb_strlen($name) > 80 || mb_strlen($symbol) > 20) {
+                throw new InvalidArgumentException('Le code, le nom et le symbole de l’unité sont obligatoires.');
+            }
+            $values = ['code' => $code, 'name' => $name, 'symbol' => $symbol];
+            $sql = $id === null
+                ? 'INSERT INTO article_units (code, name, symbol) VALUES (:code, :name, :symbol)'
+                : 'UPDATE article_units SET code = :code, name = :name, symbol = :symbol WHERE id = :id';
+        }
+
+        if ($id !== null) {
+            $values['id'] = $id;
+        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($values);
+    }
+
+    public function toggleReference(string $type, int $id): void
+    {
+        [$table, $usageColumn] = $this->referenceConfig($type);
+        $stmt = $this->db->prepare("SELECT is_active FROM {$table} WHERE id = :id");
+        $stmt->execute(['id' => $id]);
+        $active = $stmt->fetchColumn();
+        if ($active === false) {
+            throw new RuntimeException('Référentiel introuvable.');
+        }
+
+        if ((int) $active === 1) {
+            $usage = match ($type) {
+                'family' => ['articles', 'family_id'],
+                'category' => ['articles', 'category_id'],
+                'unit' => ['articles', 'unit_id'],
+            };
+            $check = $this->db->prepare("SELECT COUNT(*) FROM {$usage[0]} WHERE {$usage[1]} = :id");
+            $check->execute(['id' => $id]);
+            if ((int) $check->fetchColumn() > 0) {
+                throw new RuntimeException('Désactivation impossible : ce référentiel est déjà utilisé par un ou plusieurs articles.');
+            }
+        }
+
+        $update = $this->db->prepare("UPDATE {$table} SET is_active = IF(is_active = 1, 0, 1) WHERE id = :id");
+        $update->execute(['id' => $id]);
+    }
+
+    private function referenceConfig(string $type): array
+    {
+        return match ($type) {
+            'family' => ['article_families', 'family_id'],
+            'category' => ['article_categories', 'category_id'],
+            'unit' => ['article_units', 'unit_id'],
+            default => throw new InvalidArgumentException('Type de référentiel invalide.'),
+        };
     }
 
     public function toggle(int $id): void
