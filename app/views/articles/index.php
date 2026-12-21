@@ -6,20 +6,25 @@ $article = $editArticle ?? [
 ];
 $reference = $editReference ?? ['id' => '', 'name' => '', 'description' => '', 'family_id' => '', 'code' => '', 'symbol' => ''];
 $typeLabels = ['family' => 'Familles', 'category' => 'Catégories', 'unit' => 'Unités'];
+
+
+
+$pageTitle = 'ARTICLES - ' . ($view === 'catalog' ? 'Catalogue des articles' : (($view === 'references' || $view === 'manage') ? 'Référentiels' : (!empty($editArticle) ? 'Modifier un article' : 'Nouvel article')));
+$pageEyebrow = 'GESTION DU STOCK / ARTICLES';
+$pageDescription = $view === 'catalog' ? 'Gestion et suivi du catalogue des articles.' : (($view === 'references' || $view === 'manage') ? 'Gestion des familles, categories et unites.' : (!empty($editArticle) ? 'Modification des informations de l article.' : 'Creation et enregistrement d un nouvel article.'));
 ?>
 <!doctype html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?php require dirname(__DIR__) . '/layout/favicon.php'; ?>
     <title>Gestion des articles — ERP STOCK</title>
     <link rel="stylesheet" href="assets/css/articles.css">
+    <link rel="stylesheet" href="assets/css/header.css">
 </head>
 <body>
-<header class="topbar">
-    <div><span class="brand">ERP <b>STOCK</b></span><small>Gestion · Contrôle · Optimisation</small></div>
-    <span class="module-tag">GESTION DES ARTICLES</span>
-</header>
+<?php require dirname(__DIR__) . '/layout/header.php'; ?>
 <main class="container">
     <div class="page-heading">
         <div>
@@ -33,6 +38,7 @@ $typeLabels = ['family' => 'Familles', 'category' => 'Catégories', 'unit' => 'U
         <a class="<?= $view === 'catalog' ? 'active' : '' ?>" href="articles.php?view=catalog">Catalogue des articles</a>
         <a class="<?= in_array($view, ['references', 'manage'], true) ? 'active' : '' ?>" href="articles.php?view=references">Référentiels</a>
         <a class="<?= $view === 'new' ? 'active' : '' ?>" href="articles.php?view=new">Nouvel article</a>
+		<a href="stock.php">Gestion du stock</a>
     </nav>
 
     <?php if ($message !== ''): ?><div class="alert success"><?= e($message) ?></div><?php endif; ?>

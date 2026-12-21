@@ -1,0 +1,170 @@
+/* =========================================
+   ERP STOCK — MODULE GESTION DES STOCKS
+   Complément du style commun articles.css
+========================================= */
+
+.stock-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.stock-kpi {
+    min-width: 0;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px solid #e5eaf0;
+    border-radius: 10px;
+}
+
+.stock-kpi span {
+    display: block;
+    color: #718096;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.stock-kpi strong {
+    display: block;
+    margin-top: 9px;
+    color: #17395d;
+    font-size: 23px;
+    font-weight: 750;
+}
+
+.stock-form {
+    width: 100%;
+}
+
+.stock-lines-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0 14px;
+}
+
+.stock-lines-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #263750;
+}
+
+.stock-line {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) minmax(120px, 1fr) minmax(150px, 1fr) 38px;
+    align-items: end;
+    gap: 14px;
+    margin-bottom: 12px;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid #e7ebf1;
+    border-radius: 8px;
+}
+
+.stock-line .field {
+    min-width: 0;
+}
+
+.stock-remove-line {
+    width: 38px;
+    height: 39px;
+    border: 1px solid #f0d0d0;
+    border-radius: 7px;
+    background: #fff2f2;
+    color: #b53b3b;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.stock-remove-line:hover {
+    background: #ffe5e5;
+}
+
+.stock-note {
+    display: block;
+    margin-top: 18px;
+}
+
+.stock-note textarea {
+    width: 100%;
+    resize: vertical;
+}
+
+.stock-form-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #e8edf2;
+}
+
+.stock-form-actions .muted {
+    font-size: 12px;
+}
+
+#stockTable .number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+#stockTable .reference {
+    font-weight: 700;
+    color: #315d86;
+}
+
+#stockTable .status.low {
+    color: #a65c08;
+    background: #fff2df;
+}
+
+#stockTable .status.ok {
+    color: #247449;
+    background: #e8f6ee;
+}
+
+@media (max-width: 950px) {
+    .stock-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stock-line {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .stock-kpis {
+        gap: 9px;
+    }
+
+    .stock-kpi {
+        padding: 13px;
+    }
+
+    .stock-kpi strong {
+        font-size: 19px;
+    }
+
+    .stock-line {
+        grid-template-columns: 1fr;
+    }
+
+    .stock-lines-head {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stock-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .stock-form-actions .button {
+        width: 100%;
+    }
+}

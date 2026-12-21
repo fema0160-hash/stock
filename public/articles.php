@@ -8,6 +8,8 @@ require_once dirname(__DIR__) . '/app/controllers/ArticleController.php';
 
 try {
     $db = Database::getConnection();
+    require_once dirname(__DIR__) . '/app/helpers/auth.php';
+    authAuthorizeArticleRequest($db);
     $controller = new ArticleController($db, new ArticleModel($db), new ArticleService($db));
     extract($controller->handle(), EXTR_SKIP);
     require dirname(__DIR__) . '/app/views/articles/index.php';

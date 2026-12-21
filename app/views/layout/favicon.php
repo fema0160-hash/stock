@@ -1,0 +1,1 @@
+<?php declare(strict_types=1); ?><link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg?v=20261220">
