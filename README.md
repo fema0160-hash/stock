@@ -1,36 +1,35 @@
-
 # ERP STOCK
 
 **Gestion . Contrôle . Optimisation**
 
-## 1. Présentation du projet
+## 1. Présentation
 
-ERP STOCK est une application web indépendante de gestion des stocks, développée en PHP et MySQL.
+ERP STOCK est une application web indépendante de gestion des stocks, développée en PHP et MariaDB/MySQL.
 
-Elle permet de gérer les articles, les fournisseurs, les achats, les entrées, les sorties, les inventaires et les mouvements de stock.
+Le projet est conçu pour une seule société et un seul magasin physique. Il est indépendant de MarchéPro et de ERP_MARCHES_RH_V1.
 
-## 2. Règles générales
+## 2. Périmètre et règles générales
 
 - Une seule société.
 - Un seul magasin physique.
-- Une seule base de données : `stock_test`.
-- Des utilisateurs et permissions propres à ERP STOCK.
-- Aucune gestion multi-sociétés.
-- Aucune gestion multi-magasins.
-- Aucune dépendance avec MarchéPro ou ERP_MARCHES_RH_V1.
+- Une base de données dédiée : `stock_test`.
+- Des utilisateurs, rôles et permissions propres à ERP STOCK.
+- Pas de gestion multi-sociétés ni multi-magasins.
+- Préserver les données existantes lors des évolutions.
+- Ne créer aucune dépendance avec les autres applications ERP.
 
 ## 3. Environnement technique
 
 - Système : Windows
-- Serveur local : XAMPP
-- Langage : PHP
-- Base de données : MySQL
+- Environnement local : XAMPP
+- PHP CLI : 8.5.x
+- Base de données : MariaDB 10.4.x / MySQL compatible
 - Accès aux données : PDO
 - Interface : HTML, CSS et JavaScript
-- Gestion du code : Git
-- Hébergement du code : GitHub
+- Versionnement : Git
+- Dépôt : GitHub
 
-## 4. Emplacements
+## 4. Emplacements et accès
 
 **Dossier local :**
 
@@ -38,17 +37,23 @@ Elle permet de gérer les articles, les fournisseurs, les achats, les entrées, 
 
 **Dépôt GitHub :**
 
-`https://github.com/fema0160-hash/stock`
+https://github.com/fema0160-hash/stock
 
 **Branche principale :** `main`
 
 **Base de données :** `stock_test`
 
-**URL locale prévue :**
+**Application locale :**
 
-`http://localhost/stock/public/`
+http://localhost:8081/stock/public/
 
-## 5. Structure du projet
+**Connexion :**
+
+http://localhost:8081/stock/public/login.php
+
+> Le serveur local utilise le port 8081. Ne pas remplacer cette adresse par une URL sur le port 80.
+
+## 5. Architecture du projet
 
 ```text
 stock/
@@ -60,12 +65,19 @@ stock/
 │   ├── helpers/
 │   ├── middleware/
 │   └── views/
+│       ├── articles/
+│       └── layout/
 ├── public/
 │   ├── assets/
 │   │   ├── css/
 │   │   ├── js/
 │   │   └── images/
-│   └── index.php
+│   ├── index.php
+│   ├── login.php
+│   ├── logout.php
+│   ├── articles.php
+│   ├── stock.php
+│   └── stock_index.php
 ├── database/
 │   ├── migrations/
 │   └── seeds/
@@ -78,78 +90,130 @@ stock/
 └── README.md
 ```
 
-## 6. Modules fonctionnels
+## 6. Fonctionnalités disponibles
 
-1. Tableau de bord
-2. Gestion des articles
-3. Familles et catégories
-4. Fournisseurs
-5. Clients
-6. Achats
-7. Réceptions
-8. Entrées de stock
-9. Sorties de stock
-10. Mouvements internes
-11. Inventaires
-12. Utilisateurs et permissions
-13. Rapports et statistiques
-14. Paramètres généraux
-15. Valorisation du stock
-16. Alertes de stock minimum
+### 6.1 Authentification et accès
 
-## 7. Principes de gestion
+- Connexion et déconnexion des utilisateurs.
+- Vérification de l'état actif du compte.
+- Gestion des sessions.
+- Contrôle des permissions côté serveur.
+- Protection CSRF des formulaires.
+- Limitation des tentatives de connexion.
+- Redirection sécurisée vers la page demandée après connexion.
 
-- Toute entrée et sortie doit être enregistrée.
+### 6.2 Gestion des articles
+
+Le module Articles comprend :
+
+- Catalogue des articles.
+- Création d'un nouvel article.
+- Référence automatique des articles.
+- Désignation et description.
+- Familles et catégories.
+- Unités de mesure.
+- Prix d'achat et prix de vente.
+- Seuil minimum de stock.
+- Activation et désactivation des articles.
+- Recherche rapide et filtre par état.
+- Gestion des référentiels : familles, catégories et unités.
+
+Le catalogue constitue le référentiel central des articles utilisés par le module Stock.
+
+### 6.3 Gestion du stock
+
+Le module Stock est organisé en trois vues :
+
+- **État du stock** : consultation des quantités disponibles par article.
+- **Historique des mouvements** : consultation des mouvements enregistrés.
+- **Nouveau mouvement** : saisie des entrées, sorties et ajustements.
+
+Les mouvements sont enregistrés avec leurs lignes de détail et les articles concernés.
+
+### 6.4 Liaison Articles–Stock
+
+La relation entre les deux modules repose sur l'identifiant technique de l'article :
+
+- `stock_balances.article_id` référence `articles.id`.
+- `stock_movement_lines.article_id` référence `articles.id`.
+- Les vues de stock récupèrent la référence et la désignation depuis la table `articles`.
+- Le service de stock vérifie l'existence et l'état actif de l'article avant l'enregistrement d'un mouvement.
+- Les mouvements mettent à jour les soldes de stock associés aux articles.
+
+Il ne faut donc pas créer un second catalogue d'articles dans le module Stock. Le module Articles reste la source de référence.
+
+### 6.5 Navigation entre modules
+
+Les pages Articles et Stock doivent permettre de passer directement d'un module à l'autre :
+
+- Catalogue des articles : `articles.php?view=catalog`
+- Gestion du stock : `stock.php`
+
+Les liens de navigation doivent conserver les contrôles d'authentification et de permissions des pages cibles.
+
+## 7. Présentation commune
+
+Le header est centralisé dans :
+
+- Vue partagée : `app/views/layout/header.php`
+- Feuille de style : `public/assets/css/header.css`
+
+Il est réutilisé par les pages des modules afin de conserver une identité visuelle commune. Il comprend notamment le logo, la date et l'heure, l'utilisateur connecté, son statut de connexion et l'accès à la déconnexion.
+
+Les styles propres aux modules restent séparés, par exemple :
+
+- `public/assets/css/articles.css`
+- `public/assets/css/stock.css`
+
+Les modifications globales de présentation doivent être réalisées dans les fichiers partagés lorsqu'elles concernent tous les modules.
+
+## 8. Principes de gestion du stock
+
+- Toute entrée, sortie ou correction doit être enregistrée.
 - Chaque mouvement doit être traçable.
-- Les quantités disponibles doivent être calculées à partir des mouvements validés.
-- Les inventaires doivent comparer le stock théorique et physique.
-- Les seuils minimums doivent déclencher des alertes.
+- Chaque ligne de mouvement doit référencer un article existant.
+- Les articles inactifs ne doivent pas être utilisés pour créer de nouveaux mouvements.
+- Les soldes doivent rester cohérents avec les mouvements validés.
 - Les opérations importantes doivent conserver leur historique.
+- Les contrôles métier doivent être réalisés côté serveur, pas uniquement dans l'interface.
 
-## 8. Sécurité
+## 9. Sécurité et qualité
 
 - Utiliser PDO et les requêtes préparées.
-- Contrôler les accès selon les permissions.
-- Vérifier les données des formulaires.
+- Vérifier les permissions sur chaque point d'entrée.
+- Valider les données reçues des formulaires.
 - Protéger les formulaires contre les attaques CSRF.
-- Échapper les données affichées.
-- Effectuer des sauvegardes régulières.
+- Échapper les données affichées dans le HTML.
+- Sécuriser les redirections après connexion.
+- Ne pas exposer les erreurs SQL ou les secrets de configuration.
+- Effectuer des sauvegardes avant les modifications importantes.
+- Tester les fonctionnalités après chaque évolution.
 
-## 9. Interface utilisateur
+## 10. Feuille de route
 
-- Interface professionnelle et homogène.
-- Navigation simple.
-- Menus organisés par module.
-- Tableaux lisibles.
-- Formulaires cohérents.
-- Adaptation aux différentes tailles d'écran.
+Les éléments ci-dessous constituent les prochaines évolutions et ne doivent pas être considérés comme déjà livrés tant qu'ils ne sont pas développés et validés :
 
-## 10. Ordre de développement
+1. Tableau de bord et indicateurs consolidés.
+2. Gestion des fournisseurs et des clients.
+3. Gestion des achats et des réceptions.
+4. Processus complémentaires d'entrées et de sorties.
+5. Mouvements internes.
+6. Inventaires et écarts de stock.
+7. Alertes de seuil minimum.
+8. Rapports, statistiques et valorisation du stock.
+9. Paramètres généraux et fonctions complémentaires.
+10. Tests fonctionnels et renforcement continu de la sécurité.
 
-1. Architecture du projet.
-2. Configuration de la base de données.
-3. Authentification.
-4. Utilisateurs et permissions.
-5. Paramètres généraux.
-6. Familles et articles.
-7. Fournisseurs et clients.
-8. Achats et réceptions.
-9. Entrées et sorties.
-10. Mouvements et inventaires.
-11. Tableau de bord.
-12. Rapports et valorisation.
-13. Tests et sécurisation.
+## 11. Conventions Git
 
-## 11. Règles Git
-
-Avant une intervention :
+Avant toute intervention :
 
 ```powershell
 git status
 git pull --ff-only origin main
 ```
 
-Après validation d'une évolution :
+Après validation locale des modifications :
 
 ```powershell
 git add .
@@ -157,30 +221,23 @@ git commit -m "Description de la modification"
 git push origin main
 ```
 
-Ne jamais écraser les modifications locales sans vérification.
+Ne jamais écraser des modifications locales sans les examiner. Ne jamais mélanger ce dépôt avec MarchéPro ou ERP_MARCHES_RH_V1.
 
-Ne jamais mélanger ce projet avec MarchéPro.
+## 12. Conventions PowerShell et PHP
 
-## 12. Consignes de développement
+- Travailler exclusivement dans `C:\xampp\htdocs\www\stock`.
+- Fournir des commandes PowerShell compactes, faciles à copier.
+- Privilégier les commandes sur une seule ligne, séparées par des points-virgules.
+- Pour créer plusieurs dossiers, privilégier `@(...) | ForEach-Object { ... }`.
+- Éviter les scripts PowerShell multilignes inutiles.
+- Après chaque modification PHP, vérifier la syntaxe du fichier concerné avec :
 
-- Travailler exclusivement dans le dossier ERP STOCK.
-- Respecter la structure définie.
-- Préserver les données existantes.
-- Vérifier la syntaxe PHP après chaque modification.
-- Tester les fonctionnalités avant validation.
-- Documenter les évolutions importantes.
+```powershell
+& "C:\xampp\php\php.exe" -l "chemin\du\fichier.php"
+```
+
+- Lancer les tests fonctionnels concernés avant de considérer une évolution comme validée.
 
 ---
 
 **ERP STOCK — Gestion . Contrôle . Optimisation**
-
-## Conventions d'utilisation de PowerShell
-
-Pour toutes les interventions sur ERP STOCK, respecter les règles suivantes :
-
-- Utiliser des commandes PowerShell compactes sur **une seule ligne**.
-- Séparer les instructions par des points-virgules (;).
-- Pour créer plusieurs dossiers, utiliser de préférence @(...) | ForEach-Object { ... }.
-- Éviter les scripts multilignes avec $folders, les boucles foreach et plusieurs blocs séparés.
-- Fournir des commandes faciles à copier et à exécuter directement dans PowerShell.
-- Enchaîner les opérations dans le bon ordre au moyen de ;.
