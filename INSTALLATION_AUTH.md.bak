@@ -1,0 +1,66 @@
+# ERP STOCK — Module d’authentification
+
+Ce paquet ajoute la connexion, la création contrôlée du premier administrateur, la déconnexion et le contrôle des permissions. Il est prévu pour la base `stock_test` après import de `20261221_create_authentication_module.sql`.
+
+## 1. Copier les fichiers
+
+Depuis la racine du dépôt `C:\xampp\htdocs\www\stock`, copier les dossiers `app` et `public` du ZIP en fusionnant les dossiers existants. Ne pas remplacer `app/config/bootstrap.php` ni les fichiers Articles.
+
+Fichiers ajoutés :
+- `app/helpers/auth.php`
+- `public/setup_admin.php`
+- `public/login.php`
+- `public/logout.php`
+- `public/assets/css/auth.css`
+
+## 2. Protéger le contrôleur Articles
+
+Dans `public/articles.php`, ajoutez le chargement du helper après les autres `require_once`, avant le bloc `try` :
+
+```php
+require_once dirname(__DIR__) . '/app/helpers/auth.php';
+```
+
+Puis, dans le bloc `try`, juste après `$db = Database::getConnection();`, ajoutez :
+
+```php
+authAuthorizeArticleRequest($db);
+```
+
+Le reste du contrôleur peut rester inchangé. Le contrôle d’accès reste ainsi dans le bloc de gestion d’erreur existant.
+
+Les permissions utilisées sont : `articles.view`, `articles.create`, `articles.update`, `articles.toggle_status` et `referentials.manage`.
+
+## 3. Premier administrateur
+
+1. Ouvrir `http://localhost/stock/public/setup_admin.php`.
+2. Saisir le nom, l’identifiant et un mot de passe personnel d’au moins 12 caractères.
+3. Le compte reçoit le rôle `ADMIN` et ses permissions déjà associées par la migration.
+4. Dès que le premier utilisateur existe, la page de configuration renvoie une erreur 404 et ne permet plus de créer un second administrateur.
+
+Aucun mot de passe par défaut n’est fourni ou stocké dans ce paquet.
+
+## 4. Vérification
+
+- Connexion : `http://localhost/stock/public/login.php`
+- Application : `http://localhost/stock/public/articles.php`
+- Déconnexion : `http://localhost/stock/public/logout.php`
+
+Commandes PHP à exécuter dans PowerShell :
+
+```powershell
+C:\xampp\php\php.exe -l app\helpers\auth.php
+C:\xampp\php\php.exe -l public\setup_admin.php
+C:\xampp\php\php.exe -l public\login.php
+C:\xampp\php\php.exe -l public\logout.php
+C:\xampp\php\php.exe -l public\articles.php
+```
+
+## Notes de sécurité
+
+- Les mots de passe sont stockés avec `password_hash()` et vérifiés avec `password_verify()`.
+- Les formulaires de connexion et de création initiale utilisent un jeton CSRF.
+- La connexion limite les échecs à cinq tentatives par identifiant et adresse IP sur 15 minutes.
+- Les sessions sont régénérées après connexion.
+- Les autorisations sont vérifiées côté serveur, y compris lors des requêtes POST.
+- La page `setup_admin.php` doit être utilisée une seule fois. Pour une sécurité renforcée en production, activer HTTPS et limiter l’accès réseau à l’administration.

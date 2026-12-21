@@ -44,6 +44,7 @@ $pageDescription = $pageDescription ?? '';
 ?>
 <header class="erp-header" role="banner">
     <div class="erp-header-main-row">
+        <button class="erp-sidebar-toggle" id="erp-sidebar-toggle" type="button" aria-controls="erp-sidebar" aria-expanded="true" aria-label="Masquer le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <a class="erp-header-brand" href="index.php" aria-label="ERP STOCK - Accueil">
             <img src="assets/images/erp-stock-logo.svg" alt="" width="52" height="52">
             <span class="erp-header-wordmark"><strong>ERP</strong> STOCK</span>
