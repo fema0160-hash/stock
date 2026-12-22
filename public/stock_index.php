@@ -6,19 +6,19 @@ require_once dirname(__DIR__) . '/app/helpers/auth.php';
 $pageTitle = match ($view) {
     'history' => 'Historique des mouvements',
     'new' => 'Nouveau mouvement',
-    default => 'Ã‰tat du stock',
+    default => 'État du stock',
 };
 
 $pageEyebrow = match ($view) {
     'history' => 'GESTION DU STOCK / HISTORIQUE',
     'new' => 'GESTION DU STOCK / NOUVEAU MOUVEMENT',
-    default => 'GESTION DU STOCK / Ã‰TAT DU STOCK',
+    default => 'GESTION DU STOCK / ÉTAT DU STOCK',
 };
 
 $pageDescription = match ($view) {
     'history' => 'Consultation et suivi des mouvements de stock.',
-    'new' => 'Enregistrement des entrÃ©es, sorties et ajustements de stock.',
-    default => 'Consultation et suivi des quantitÃ©s disponibles en stock.',
+    'new' => 'Enregistrement des entrées, sorties et ajustements de stock.',
+    default => 'Consultation et suivi des quantités disponibles en stock.',
 };
 
 $uid = (int)($currentUser['id'] ?? 0);
@@ -45,23 +45,25 @@ $indicators = $indicators ?? [];
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php require dirname(__DIR__) . '/app/views/layout/favicon.php'; ?>
-    <title><?= $e($pageTitle) ?> â€” ERP STOCK</title>
+    <title><?= $e($pageTitle) ?> — ERP STOCK</title>
 
     <link rel="stylesheet" href="assets/css/articles.css">
-    <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="assets/css/header.css?v=20261221b">
+    <link rel="stylesheet" href="assets/css/sidebar.css?v=20261221b">
     <link rel="stylesheet" href="assets/css/stock.css">
 </head>
 <body>
 
 <?php require dirname(__DIR__) . '/app/views/layout/header.php'; ?>
+<?php require dirname(__DIR__) . '/app/views/layout/sidebar.php'; ?>
 
-<main class="container">
+<main class="container erp-page-content">
 
     <section class="page-heading">
         <div>
             <span class="eyebrow">PILOTAGE DES STOCKS</span>
             <h1>Gestion des stocks</h1>
-            <p class="muted">Suivi des quantitÃ©s disponibles et des mouvements de stock.</p>
+            <p class="muted">Suivi des quantités disponibles et des mouvements de stock.</p>
         </div>
     </section>
 
@@ -83,7 +85,7 @@ $indicators = $indicators ?? [];
             <strong><?= (int)($indicators['alert_count'] ?? 0) ?></strong>
         </article>
         <article class="stock-kpi">
-            <span>QuantitÃ© totale</span>
+            <span>Quantité totale</span>
             <strong><?= $qty($indicators['total_quantity'] ?? 0) ?></strong>
         </article>
         <article class="stock-kpi">
@@ -120,8 +122,8 @@ $indicators = $indicators ?? [];
         <section class="panel">
             <div class="panel-title">
                 <div>
-                    <h2>Ã‰tat du stock</h2>
-                    <p class="muted">QuantitÃ©s disponibles et seuils minimums par article.</p>
+                    <h2>État du stock</h2>
+                    <p class="muted">Quantités disponibles et seuils minimums par article.</p>
                 </div>
 
                 <input
@@ -136,15 +138,15 @@ $indicators = $indicators ?? [];
                 <table id="stockTable">
                     <thead>
                         <tr>
-                            <th>RÃ©fÃ©rence</th>
-                            <th>DÃ©signation</th>
+                            <th>Référence</th>
+                            <th>Désignation</th>
                             <th>Famille</th>
-                            <th>UnitÃ©</th>
+                            <th>Unité</th>
                             <th>Disponible</th>
                             <th>Seuil minimum</th>
                             <th>CMP</th>
                             <th>Valeur</th>
-                            <th>Ã‰tat</th>
+                            <th>État</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -155,22 +157,22 @@ $indicators = $indicators ?? [];
                         <tr>
                             <td><span class="reference"><?= $e($a['reference'] ?? '') ?></span></td>
                             <td><strong><?= $e($a['designation'] ?? '') ?></strong></td>
-                            <td><?= $e($a['family_name'] ?? 'â€”') ?></td>
-                            <td><?= $e($a['unit_symbol'] ?? $a['unit_name'] ?? 'â€”') ?></td>
+                            <td><?= $e($a['family_name'] ?? '—') ?></td>
+                            <td><?= $e($a['unit_symbol'] ?? $a['unit_name'] ?? '—') ?></td>
                             <td class="number"><?= $qty($a['quantity'] ?? 0) ?></td>
                             <td class="number"><?= $qty($a['minimum_stock'] ?? 0) ?></td>
                             <td class="number"><?= $money($a['average_cost'] ?? 0) ?></td>
                             <td class="number"><?= $money($a['stock_value'] ?? 0) ?></td>
                             <td>
                                 <span class="status <?= $low ? 'low' : 'ok' ?>">
-                                    <?= $low ? 'Ã€ rÃ©approvisionner' : 'Disponible' ?>
+                                    <?= $low ? 'À réapprovisionner' : 'Disponible' ?>
                                 </span>
                             </td>
                         </tr>
                     <?php endforeach; ?>
 
                     <?php if (empty($overview)): ?>
-                        <tr><td colspan="9" class="muted">Aucun article actif trouvÃ©.</td></tr>
+                        <tr><td colspan="9" class="muted">Aucun article actif trouvé.</td></tr>
                     <?php endif; ?>
                     </tbody>
                 </table>
@@ -189,7 +191,7 @@ $indicators = $indicators ?? [];
                 <div class="panel-title">
                     <div>
                         <h2>Historique des mouvements</h2>
-                        <p class="muted">DerniÃ¨res opÃ©rations enregistrÃ©es.</p>
+                        <p class="muted">Dernières opérations enregistrées.</p>
                     </div>
                 </div>
 
@@ -197,7 +199,7 @@ $indicators = $indicators ?? [];
                     <table>
                         <thead>
                             <tr>
-                                <th>RÃ©fÃ©rence</th>
+                                <th>Référence</th>
                                 <th>Date</th>
                                 <th>Type</th>
                                 <th>Document</th>
@@ -212,15 +214,15 @@ $indicators = $indicators ?? [];
                                 <td><strong class="reference"><?= $e($m['reference'] ?? '') ?></strong></td>
                                 <td><?= $e($m['created_at'] ?? '') ?></td>
                                 <td><span class="status"><?= $e($m['movement_type'] ?? '') ?></span></td>
-                                <td><?= $e($m['document_reference'] ?? 'â€”') ?></td>
-                                <td><?= $e($m['full_name'] ?? $m['username'] ?? 'â€”') ?></td>
+                                <td><?= $e($m['document_reference'] ?? '—') ?></td>
+                                <td><?= $e($m['full_name'] ?? $m['username'] ?? '—') ?></td>
                                 <td class="number"><?= (int)($m['line_count'] ?? 0) ?></td>
                                 <td class="number"><?= $money($m['total_value'] ?? 0) ?></td>
                             </tr>
                         <?php endforeach; ?>
 
                         <?php if (empty($movements)): ?>
-                            <tr><td colspan="7" class="muted">Aucun mouvement enregistrÃ©.</td></tr>
+                            <tr><td colspan="7" class="muted">Aucun mouvement enregistré.</td></tr>
                         <?php endif; ?>
                         </tbody>
                     </table>
@@ -235,7 +237,7 @@ $indicators = $indicators ?? [];
             <div class="panel-title">
                 <div>
                     <h2>Nouveau mouvement</h2>
-                    <p class="muted">Enregistrer une entrÃ©e, une sortie ou un ajustement de stock.</p>
+                    <p class="muted">Enregistrer une entrée, une sortie ou un ajustement de stock.</p>
                 </div>
             </div>
 
@@ -246,7 +248,7 @@ $indicators = $indicators ?? [];
                     <label class="field">
                         Type de mouvement
                         <select name="type" id="movementType" required>
-                            <?php if ($canEntry): ?><option value="ENTRY">EntrÃ©e</option><?php endif; ?>
+                            <?php if ($canEntry): ?><option value="ENTRY">Entrée</option><?php endif; ?>
                             <?php if ($canExit): ?><option value="EXIT">Sortie</option><?php endif; ?>
                             <?php if ($canAdjust): ?><option value="ADJUSTMENT">Ajustement</option><?php endif; ?>
                         </select>
@@ -263,7 +265,7 @@ $indicators = $indicators ?? [];
                     </label>
 
                     <label class="field">
-                        RÃ©fÃ©rence du document
+                        Référence du document
                         <input name="document_reference" maxlength="100"
                                placeholder="Bon de livraison, bon de sortie...">
                     </label>
@@ -281,29 +283,29 @@ $indicators = $indicators ?? [];
                         <label class="field">
                             Article
                             <select name="article_id[]" required>
-                                <option value="">SÃ©lectionner un article</option>
+                                <option value="">Sélectionner un article</option>
                                 <?php foreach (($articles ?? []) as $a): ?>
                                     <option value="<?= (int)$a['id'] ?>">
-                                        <?= $e(($a['reference'] ?? '') . ' â€” ' . ($a['designation'] ?? '')) ?>
+                                        <?= $e(($a['reference'] ?? '') . ' — ' . ($a['designation'] ?? '')) ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
                         </label>
 
                         <label class="field">
-                            QuantitÃ©
+                            Quantité
                             <input name="quantity[]" type="number" step="0.001"
                                    min="0.001" required placeholder="0,000">
                         </label>
 
                         <label class="field cost-field">
-                            CoÃ»t unitaire (MAD)
+                            Coût unitaire (MAD)
                             <input name="unit_cost[]" type="number" step="0.0001"
                                    min="0" placeholder="0,0000">
                         </label>
 
                         <button type="button" class="stock-remove-line"
-                                aria-label="Supprimer la ligne">Ã—</button>
+                                aria-label="Supprimer la ligne">×</button>
                     </div>
                 </div>
 
@@ -315,7 +317,7 @@ $indicators = $indicators ?? [];
 
                 <div class="stock-form-actions">
                     <span class="muted">
-                        Les sorties sont refusÃ©es si le stock disponible est insuffisant.
+                        Les sorties sont refusées si le stock disponible est insuffisant.
                     </span>
                     <button class="button primary" type="submit">
                         Enregistrer le mouvement
@@ -403,5 +405,6 @@ $indicators = $indicators ?? [];
 })();
 </script>
 
+    <script src="assets/js/sidebar.js?v=20261221"></script>
 </body>
 </html>
