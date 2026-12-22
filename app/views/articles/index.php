@@ -22,10 +22,12 @@ $pageDescription = $view === 'catalog' ? 'Gestion et suivi du catalogue des arti
     <title>Gestion des articles — ERP STOCK</title>
     <link rel="stylesheet" href="assets/css/articles.css">
     <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="assets/css/sidebar.css?v=20261221">
 </head>
 <body>
 <?php require dirname(__DIR__) . '/layout/header.php'; ?>
-<main class="container">
+<?php require dirname(__DIR__) . '/layout/sidebar.php'; ?>
+<main class="container erp-page-content">
     <div class="page-heading">
         <div>
             <p class="eyebrow">GESTION DU STOCK / ARTICLES</p>
@@ -218,5 +220,6 @@ $pageDescription = $view === 'catalog' ? 'Gestion et suivi du catalogue des arti
     }
 })();
 </script>
+    <script src="assets/js/sidebar.js?v=20261221"></script>
 </body>
 </html>

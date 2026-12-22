@@ -23,7 +23,7 @@ $scriptDir = rtrim(
     '/'
 );
 
-$allowedPages = ['articles.php', 'stock.php'];
+$allowedPages = ['articles.php', 'stock.php', 'dashboard.php', 'settings.php', 'users.php', 'roles.php'];
 
 $validPath = in_array($nextPage, $allowedPages, true)
     && in_array($nextPath, [$nextPage, $scriptDir . '/' . $nextPage], true);
